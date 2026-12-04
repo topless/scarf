@@ -17,6 +17,7 @@
     "color-name": "^1.1.4",
     "flag-icons": "^7.6.0",
     "ical-generator": "^11.1.2",
+    "qrcode-generator": "^2.0.4",
     "satori": "^0.62.0",
     "satori-html": "^0.3.2",
     "upng-js": "^2.1.0"

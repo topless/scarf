@@ -116,6 +116,14 @@ test('one calendar and no choice: the page never offers the alerts feed', () => 
   assert.doesNotMatch(html, /alerts|Pick your calendar|<fieldset|<noscript/)
 })
 
+test('beside the buttons a QR code of the page, for a fan at a computer; none without a public address', () => {
+  const html = teamPage([timed], site)
+  // https://example.github.io/scarf/greece/football/ is 47 characters: a 29 by 29 code at the low correction level.
+  assert.match(html, /<figure class="scan"><svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code of this page"><path d="(M\d+ \d+h1v1h-1z)+"\/><\/svg><figcaption>Scan on your phone<\/figcaption><\/figure>/)
+  inOrder(html, 'Outlook</a>', '<figure class="scan">', 'Or paste into any calendar app')
+  assert.doesNotMatch(teamPage([timed]), /class="scan"|class="qr"/)
+})
+
 test('without a public address the page links the feed relative to /greece/football/', () => {
   const html = teamPage([timed])
   assert.match(html, /<a class="btn-primary" href="\.\.\/football\.ics">/)
