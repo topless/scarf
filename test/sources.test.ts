@@ -70,6 +70,8 @@ test('a Champions League match rides the same answer: the competition as UEFA na
 test('a changed UEFA format fails loudly', () => {
   const match = uefa().find((m: { id: string }) => m.id === '2047872') // Czechia v Spain
   assert.throws(() => parseUefaMatches([{ ...match, kickOffTime: {} }], 122), /format changed/)
+  // A kickoff with no Z is a local time: read as UTC it would put the game hours off.
+  assert.throws(() => parseUefaMatches([{ ...match, kickOffTime: { ...match.kickOffTime, dateTime: '2026-11-16T21:45:00' } }], 122), /format changed/)
   // Without team ids no team could pick out its matches, and every feed would silently empty.
   assert.throws(() => parseUefaMatches([{ ...match, homeTeam: { internationalName: 'Czechia' } }], 122), /format changed/)
 })

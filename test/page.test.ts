@@ -604,7 +604,7 @@ test('a country page shows its clubs in Europe after its national teams, footbal
   )
   assert.equal(html.match(/<article class="card club"/g)?.length, 3)
   // A card: the kit stripes, the sport first, the crest, the name, home with a small flag, the next game, the way in.
-  assert.ok(html.includes('<article class="card club" style="--stripe: repeating-linear-gradient(90deg, #D30D24 0px 18px, #FFFFFF 18px 36px)'))
+  assert.ok(html.includes('<article class="card club" data-find="Olympiacos Piraeus Greece" style="--stripe: repeating-linear-gradient(90deg, #D30D24 0px 18px, #FFFFFF 18px 36px)'))
   assert.match(
     html,
     /<span class="cell-sport"><svg[^>]*stroke="#D9600F"[^>]*>.*?<\/svg>Basketball<small>EuroLeague<\/small><\/span>\n\s*<div class="club-head"><img class="crest" src="\.\.\/crests\/olympiacos-basketball\.png" width="44" height="44" alt=""><div><h3 class="club-name"><a class="card-link" href="\.\.\/greece\/basketball\/olympiacos\/">Olympiacos<\/a><\/h3><div class="club-home"><img class="flag" src="\.\.\/flags\/gr\.svg" width="16" height="12" alt="">Piraeus · Peace and Friendship Stadium<\/div><\/div><\/div>/,

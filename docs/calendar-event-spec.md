@@ -157,8 +157,8 @@ all-day event (`TRIGGER;RELATED=START:PT9H`), which is 09:00 in the reader's own
 ## Reminder behaviour
 
 Which calendar apps honour the `VALARM` is recorded once, in docs/development.md under Known limits.
-The team page says, in one line: "On Google Calendar, set a notification for this calendar once. It
-applies to every game."
+The team page says, one line each: the iPhone tip (`IPHONE_NOTE` in `src/page.ts`: set Default Alert
+Times) and "On Google Calendar, set a notification for this calendar once. It applies to every game."
 
 ## Voice checks (test these as string assertions)
 

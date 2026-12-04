@@ -151,7 +151,8 @@ Never rotate the mark further, never stretch, never add a drop shadow.
   trademarks, shown to say whose games these are, and scarf is not affiliated with any club or
   competition. A crest comes down on request, within days: the policy, not the page. The files and the
   go: #132.
-- **Input**: height 44–46 px, 1.5 px chalk border, radius 10 px, white.
+- **Input**: height 44–46 px, 1.5 px stand border (chalk is under 3:1 on wool and white, too faint for a
+  field's edge), radius 10 px, white.
 - **Fixture row**: date block (Bricolage 800 28 px + Stand meta), title 22 px 600, meta 14 px Stand,
   tickets as a secondary button; rows divided by 1.5 px chalk.
 - Icons: inline stroke SVG, 18 px, stroke 1.8, round caps. Never emoji.

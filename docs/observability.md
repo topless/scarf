@@ -27,26 +27,23 @@ The first three are rows in one Workers Analytics Engine dataset, `scarf_events`
 
 ## Hosting (#43, landed on 30 October 2026 with #83)
 
-- `wrangler.jsonc`: `dist/` as static assets on the Worker `scarf`, scarf.fan as its custom domain,
-  no Worker script yet. `publish.yml` builds with `SITE_URL=https://scarf.fan` and deploys with
-  `wrangler deploy`. DNS, the `www` redirect and the GitHub Pages redirects for the old addresses:
-  docs/development.md, One-time setup.
-- When #71 adds the script, it runs first only on the feeds (`run_worker_first: ["/*.ics"]`; check the
-  glob matches `/greece/football.ics`). Every other file is served without it, and a path with no
-  file, such as `/e`, reaches the Worker anyway.
-- No `_headers` file. Wrangler sets `text/calendar` from the file extension, and the default cache
-  header (recheck every time, with an ETag) suits feeds. `_headers` rules would not apply to feeds
-  anyway once they pass through the Worker.
+- `wrangler.jsonc`: `dist/` as static assets on the Worker `scarf`, scarf.fan as its custom domain.
+  `publish.yml` builds with `SITE_URL=https://scarf.fan` and deploys with `wrangler deploy`. DNS, the
+  `www` redirect and the GitHub Pages redirects for the old addresses: docs/development.md, One-time
+  setup.
+- The Worker script (#71, `worker/index.ts`) runs first only on the feeds
+  (`run_worker_first: ["/*.ics"]`, which matches a club's nested feed too). Every other file is served
+  without it.
+- Wrangler sets `text/calendar` from the file extension, and the default cache header (recheck every
+  time, with an ETag) suits feeds.
 
-**Measure first.** Since the move, Cloudflare's built-in analytics count every request by path,
-User-Agent, country and status: free, no code, 30 days back (docs/development.md, What we can see).
-Read a week of feed requests per day before #71 turns the Worker on. The feeds already ask calendars to refresh every 12 hours
-(`REFRESH-INTERVAL` and `X-PUBLISHED-TTL`, docs/calendar-event-spec.md), so a device that listens
-makes about two requests per feed a day. Workers Free allows 100,000 Worker requests a day; reaching
-that takes tens of thousands of subscriptions, or one misbehaving client. Past it, feeds answer 429
-until midnight UTC and calendars keep the games they have, so a change arrives a day late. If the
-week's numbers come anywhere near, add the free plan's one rate-limiting rule or move to Workers Paid
-(US$5 a month) before #71.
+**Room on the free plan.** The feeds ask calendars to refresh every 12 hours (`REFRESH-INTERVAL` and
+`X-PUBLISHED-TTL`, docs/calendar-event-spec.md), so a device that listens makes about two requests per
+feed a day. Workers Free allows 100,000 Worker requests a day; reaching that takes tens of thousands
+of subscriptions, or one misbehaving client. Past it, feeds answer 429 until midnight UTC and
+calendars keep the games they have, so a change arrives a day late. If Cloudflare's built-in numbers
+(docs/development.md, What we can see) come anywhere near, add the free plan's one rate-limiting rule
+or move to Workers Paid (US$5 a month).
 
 ## Feed subscribers (#71)
 
@@ -119,5 +116,4 @@ The page fans can read is `/privacy/` (#78); a change to what is recorded change
 
 ## Order
 
-#70 and #43 landed on 30 October 2026. Next a week of Cloudflare's built-in numbers, then #71
-together with the privacy page (#78), #72, and #73 once a week of data exists.
+#70, #43, #71 and the privacy page (#78) have landed. Next #72, then #73 once a week of data exists.

@@ -122,7 +122,7 @@ for (const team of teams) {
   // those still to come.
   const feed = gamesOf(team)
     .filter((game) => game.date >= since)
-    .map((game) => withDetails(game, team.defaults, manual[game.id]))
+    .map((game) => withDetails(game, team.defaults, manual[game.id], teamPath(team)))
     .sort(byStart)
   const games = feed.filter((game) => game.date >= today)
   const key = teamPath(team)

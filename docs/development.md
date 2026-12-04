@@ -70,6 +70,8 @@ is set in the workflow.
   addresses from before 22 October 2026 (`topless.github.io/scarf/…`) keep redirecting to scarf.fan.
   That needs the repository public (GitHub Pages on a free plan), and the
   `_github-pages-challenge-topless` TXT record keeps the domain verified to this GitHub account.
+- **Analytics Engine.** The Worker binds a dataset, so the account needs Analytics Engine enabled once:
+  Workers & Pages → Analytics Engine in the dashboard. Until then `wrangler deploy` fails.
 - **Visitor key (#71).** The Worker's daily visitor hash needs a secret, a random 32-byte hex string:
   `npx wrangler secret put VISITOR_KEY` for scarf.fan and `npx wrangler secret put VISITOR_KEY --env staging`
   for staging. Until it is set the Worker still counts, with an empty hash.
