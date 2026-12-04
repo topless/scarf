@@ -98,11 +98,11 @@ test('team page escapes text from the sources', () => {
 test('subscribe links point at the feed the build writes, on the public address', () => {
   const html = teamPage([timed], site)
   const webcal = 'webcal://example.github.io/scarf/greece/football.ics'
-  assert.match(html, new RegExp(`<a class="btn-primary" href="${webcal}" data-alerts="[^"]+">Add to my calendar</a>`))
-  assert.match(html, new RegExp(`<a class="btn-secondary" href="${webcal}" data-alerts="[^"]+">Apple</a>`))
-  assert.ok(html.includes(`href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}" data-alerts=`))
+  assert.match(html, new RegExp(`<a class="btn-primary" href="${webcal}">Add to my calendar</a>`))
+  assert.match(html, new RegExp(`<a class="btn-secondary" href="${webcal}">Apple</a>`))
+  assert.ok(html.includes(`href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}"`))
   assert.ok(html.includes(`addfromweb?url=${encodeURIComponent(`${site}/greece/football.ics`)}&amp;name=${encodeURIComponent('Greece football · scarf')}"`))
-  assert.match(html, /<input id="feed-url" type="text" readonly value="https:\/\/example\.github\.io\/scarf\/greece\/football\.ics" data-alerts="[^"]+">/)
+  assert.match(html, /<input id="feed-url" type="text" readonly value="https:\/\/example\.github\.io\/scarf\/greece\/football\.ics">/)
   assert.match(html, /<button class="btn-secondary" type="button" aria-live="polite" data-copy="feed-url">Copy<\/button>/)
   assert.match(html, /On Google Calendar, set a notification for this calendar once\. It applies to every game\./)
   assert.match(html, /On iPhone, set Default Alert Times for events to 1 hour before in the Calendar settings, or the hour-before reminder stays off\./)
@@ -111,25 +111,9 @@ test('subscribe links point at the feed the build writes, on the public address'
   assert.match(html, /<div class="android small" hidden>\s*<p>On Android, Google Calendar adds a calendar from a computer\. Open this page there and tap Google, and every game shows up on your phone too\.<\/p>\s*<p>Games not on your phone\? In the Calendar app, open Settings, tap the calendar and turn on Sync\.<\/p>/)
 })
 
-test('a choice before the buttons offers the alerts feed: every link and the paste field carry its address', () => {
+test('one calendar and no choice: the page never offers the alerts feed', () => {
   const html = teamPage([timed], site)
-  const alerts = 'webcal://example.github.io/scarf/greece/football-alerts.ics'
-  assert.match(html, /<fieldset class="feed-choice" hidden><legend>Pick your calendar<\/legend>/)
-  assert.match(html, /<input type="radio" name="feed-choice" checked autocomplete="off"><span>Games<span class="small">Every game, with a nudge an hour before\.<\/span>/)
-  assert.match(
-    html,
-    /<input type="radio" name="feed-choice" id="alerts-toggle" autocomplete="off"><span>Games and announcements<span class="small">The same games, plus an all-day “New game” entry on the day each one is announced\.<\/span>/,
-  )
-  inOrder(html, 'Pick your calendar', '<a class="btn-primary"')
-  assert.match(html, new RegExp(`<a class="btn-primary" href="[^"]+" data-alerts="${alerts}">Add to my calendar</a>`))
-  assert.match(html, new RegExp(`<a class="btn-secondary" href="[^"]+" data-alerts="${alerts}">Apple</a>`))
-  assert.ok(html.includes(`data-alerts="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(alerts)}">Google</a>`))
-  const outlook = `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(`${site}/greece/football-alerts.ics`)}&amp;name=${encodeURIComponent('Greece football + alerts · scarf')}`
-  assert.ok(html.includes(`data-alerts="${outlook}">Outlook</a>`))
-  assert.match(html, /<input id="feed-url" type="text" readonly value="[^"]+" data-alerts="https:\/\/example\.github\.io\/scarf\/greece\/football-alerts\.ics">/)
-  // The script reveals the choice and swaps the links; without it a plain link still reaches the variant.
-  assert.match(html, /getElementById\('alerts-toggle'\)/)
-  assert.match(html, new RegExp(`<noscript><p class="small">Want a “New game” entry on the day each game is announced too\\? <a href="${alerts}">Add games and announcements</a> instead\\.</p></noscript>`))
+  assert.doesNotMatch(html, /alerts|Pick your calendar|<fieldset|<noscript/)
 })
 
 test('beside the buttons a QR code of the page, for a fan at a computer; none without a public address', () => {
@@ -142,8 +126,8 @@ test('beside the buttons a QR code of the page, for a fan at a computer; none wi
 
 test('without a public address the page links the feed relative to /greece/football/', () => {
   const html = teamPage([timed])
-  assert.match(html, /<a class="btn-primary" href="\.\.\/football\.ics" data-alerts="\.\.\/football-alerts\.ics">/)
-  assert.match(html, /<a class="btn-secondary" href="\.\.\/football\.ics" data-alerts="\.\.\/football-alerts\.ics">Calendar file<\/a>/)
+  assert.match(html, /<a class="btn-primary" href="\.\.\/football\.ics">/)
+  assert.match(html, /<a class="btn-secondary" href="\.\.\/football\.ics">Calendar file<\/a>/)
   assert.doesNotMatch(html, /webcal:|calendar\.google\.com|outlook|feed-url/)
 })
 
@@ -236,11 +220,11 @@ test('nothing a fan reads breaks the voice rules', () => {
   }
 })
 
-test('every top bar has the logo home and How it works; a team page adds only its subscribe button', () => {
+test('every top bar has the logo home and How it works; a team page adds nothing, its subscribe button is on the first screen', () => {
   const nav = (html: string) => html.slice(html.indexOf('<header'), html.indexOf('</header>'))
   const team = nav(teamPage([timed], site))
   assert.match(team, /<a class="brand" href="\.\.\/\.\.\/">/)
-  assert.match(team, /<nav class="site-nav" aria-label="Site"><a class="pill" href="\.\.\/\.\.\/how-it-works\/">How it works<\/a><a class="pill pill-primary" href="#subscribe">Add to my calendar<\/a><\/nav>/)
+  assert.match(team, /<nav class="site-nav" aria-label="Site"><a class="pill" href="\.\.\/\.\.\/how-it-works\/">How it works<\/a><\/nav>/)
   assert.doesNotMatch(team, /#teams|#how/)
   assert.doesNotMatch(teamPage([timed], site), /id="how"/)
   assert.match(nav(renderLanding([{ team: football, games: [] }], today)), /<a class="brand" href="\.\/">.*<a class="pill" href="how-it-works\/">How it works<\/a><\/nav>/s)
@@ -309,7 +293,7 @@ test('every list of all the countries or clubs opens with a find field, hidden u
     inOrder(html, `<div class="find" hidden><label for="find">${label}</label><input id="find" type="search"`, label === 'Find your club' ? '<article class="card club"' : 'class="country-chip"')
     // It filters country chips, club chips and club cards, never This week's chips or the dashed ones,
     // and counts what it keeps in the house voice.
-    assert.ok(html.includes("querySelectorAll('.chips .country-chip:not(.more), .comp-clubs .country-chip:not(.more), article.country, article.club')"))
+    assert.ok(html.includes("querySelectorAll('.chips .country-chip:not(.more), .comp-clubs .country-chip, article.country, article.club')"))
     assert.ok(html.includes("[count(shown.country.size, 'country', 'countries'), count(shown.club.size, 'club', 'clubs')].filter(Boolean).join(' · ') || 'Not on scarf yet'"))
   }
   // A country page lists one country, and the kit is for us.
@@ -432,7 +416,7 @@ test('a new team page shows its flag, its own feed and links every other team', 
   assert.match(html, /<img class="flag" src="\.\.\/\.\.\/flags\/es\.svg" width="32" height="24" alt="">Spain<\/a>/)
   assert.match(html, /<p class="sport-tag"><svg[^>]*stroke="#D9600F"[^>]*>.*?<\/svg><span>Men's basketball · FIBA<\/span><\/p>/)
   assert.match(html, /<h1>Spain basketball, in your calendar\.<\/h1>/)
-  assert.match(html, /<a class="btn-primary" href="webcal:\/\/example\.github\.io\/scarf\/spain\/basketball\.ics" data-alerts="webcal:\/\/example\.github\.io\/scarf\/spain\/basketball-alerts\.ics">/)
+  assert.match(html, /<a class="btn-primary" href="webcal:\/\/example\.github\.io\/scarf\/spain\/basketball\.ics">/)
   assert.match(html, /<a class="country-chip" href="\.\.\/\.\.\/spain\/basketball\/" aria-current="page">/)
   assert.match(html, /<a class="country-chip" href="\.\.\/\.\.\/germany\/basketball\/"><img class="flag" src="\.\.\/\.\.\/flags\/de\.svg"/)
   // The page band keeps the team's stripes.
@@ -455,7 +439,7 @@ test('every footer carries the motto and a link to suggest a team or report a bu
     const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'))
     assert.match(footer, /<span>· Wrapped in the game\.<\/span>/)
     assert.match(footer, /<a class="footer-link" href="\/privacy\/">Privacy<\/a>/)
-    assert.match(footer, /<a class="footer-link" href="https:\/\/github\.com\/topless\/scarf\/issues\/new\/choose"><svg [^>]*aria-hidden="true">.*<\/svg>Suggest a team or report a bug<\/a>/)
+    assert.match(footer, /<a class="footer-link" href="https:\/\/github\.com\/topless\/scarf\/issues\/new\/choose"><svg [^>]*aria-hidden="true">.*<\/svg>Bug or missing team\? Send up a flare<\/a>/)
   }
 })
 
@@ -565,12 +549,12 @@ test("a club's page sits one folder deeper, and every relative link on it climbs
   assert.match(html, /<meta property="og:url" content="https:\/\/example\.github\.io\/scarf\/greece\/basketball\/olympiacos\/">/)
   assert.match(html, /<meta property="og:image" content="https:\/\/example\.github\.io\/scarf\/greece\/basketball\/olympiacos\/share\.png">/)
   assert.ok(html.includes(`data-share="${site}/greece/basketball/olympiacos/" data-text="Olympiacos basketball in your calendar · scarf"`))
-  assert.ok(html.includes('<a class="btn-primary" href="webcal://example.github.io/scarf/greece/basketball/olympiacos.ics" data-alerts="webcal://example.github.io/scarf/greece/basketball/olympiacos-alerts.ics">'))
+  assert.ok(html.includes('<a class="btn-primary" href="webcal://example.github.io/scarf/greece/basketball/olympiacos.ics">'))
   const relative = Array.from(html.matchAll(/(?:href|src)="(\.\.\/[^"]*)"/g), (m) => m[1]!)
   assert.ok(relative.length > 10)
   for (const href of relative) assert.ok(href.startsWith('../../../') && !href.startsWith('../../../../'), href)
   // Without a public address the feed sits next to the page's folder.
-  assert.match(renderTeamPage({ team: olympiacos, games: [] }, teams), /<a class="btn-primary" href="\.\.\/olympiacos\.ics" data-alerts="\.\.\/olympiacos-alerts\.ics">/)
+  assert.match(renderTeamPage({ team: olympiacos, games: [] }, teams), /<a class="btn-primary" href="\.\.\/olympiacos\.ics">/)
 })
 
 test("a club's other teams are its neighbours: its next opponents on scarf, its competition, its country's national teams", () => {
@@ -623,11 +607,11 @@ test('a country page shows its clubs in Europe after its national teams, footbal
   assert.ok(html.includes('<article class="card club" style="--stripe: repeating-linear-gradient(90deg, #D30D24 0px 18px, #FFFFFF 18px 36px)'))
   assert.match(
     html,
-    /<span class="cell-sport"><svg[^>]*stroke="#D9600F"[^>]*>.*?<\/svg>Basketball<small>EuroLeague<\/small><\/span>\n\s*<div class="club-head"><img class="crest" src="\.\.\/crests\/olympiacos-basketball\.png" width="44" height="44" alt=""><div><h3 class="club-name"><a href="\.\.\/greece\/basketball\/olympiacos\/">Olympiacos<\/a><\/h3><div class="club-home"><img class="flag" src="\.\.\/flags\/gr\.svg" width="16" height="12" alt="">Piraeus · Peace and Friendship Stadium<\/div><\/div><\/div>/,
+    /<span class="cell-sport"><svg[^>]*stroke="#D9600F"[^>]*>.*?<\/svg>Basketball<small>EuroLeague<\/small><\/span>\n\s*<div class="club-head"><img class="crest" src="\.\.\/crests\/olympiacos-basketball\.png" width="44" height="44" alt=""><div><h3 class="club-name"><a class="card-link" href="\.\.\/greece\/basketball\/olympiacos\/">Olympiacos<\/a><\/h3><div class="club-home"><img class="flag" src="\.\.\/flags\/gr\.svg" width="16" height="12" alt="">Piraeus · Peace and Friendship Stadium<\/div><\/div><\/div>/,
   )
   assert.match(html, /<b>Olympiacos vs Panathinaikos<\/b><span class="num"><time datetime="2026-10-02T18:15:00Z" data-offset="3">Fri 2 Oct · Tip-off 21:15 in Piraeus<\/time><\/span>/)
   assert.match(html, /Football<small>Champions League<\/small>/)
-  assert.match(html, /<a class="cell-cta" href="\.\.\/greece\/basketball\/olympiacos\/">Games and subscribe<svg/)
+  assert.match(html, /<span class="cell-cta">Games and subscribe<svg/)
   assert.match(part(html, 'basketball/panathinaikos/">Panathinaikos', '</article>'), /No games announced yet\./)
   assert.doesNotMatch(renderCountryPage([{ team: football, games: [] }], site), /In Europe this season|card club/)
 })
@@ -640,7 +624,7 @@ test('a country with clubs and no national team on scarf shows its clubs alone, 
   assert.match(html, /<body style="--stripe: repeating-linear-gradient\(90deg, #AA151B 0px 18px, #F1BF00 18px 36px\)/)
   assert.match(html, /content="Every Spain game in your calendar: tip-off, venue, TV and tickets, updated daily\."/)
   assert.doesNotMatch(html, /card country/)
-  inOrder(html, '<h1>Spain, in your calendar.</h1>', '<p class="aside">One club · EuroLeague</p>', '<a href="../spain/basketball/real-madrid/">Real Madrid</a></h3>', '<img class="flag" src="../flags/es.svg" width="16" height="12" alt="">')
+  inOrder(html, '<h1>Spain, in your calendar.</h1>', '<p class="aside">One club · EuroLeague</p>', '<a class="card-link" href="../spain/basketball/real-madrid/">Real Madrid</a></h3>', '<img class="flag" src="../flags/es.svg" width="16" height="12" alt="">')
   // Its club's page names the country, with no national team to offer.
   const page = renderTeamPage({ team: madrid, games: [] }, [football, basketball, madrid], site)
   assert.match(page, /<img class="flag" src="\.\.\/\.\.\/\.\.\/flags\/es\.svg" width="16" height="12" alt="">Real Madrid City, Spain<\/a>/)
@@ -679,7 +663,7 @@ test('a competition page lists its clubs A to Z under a find field, with no stri
     '>Panathinaikos</a>',
   )
   // From /basketball/euroleague/, a card links the club's page under its country.
-  assert.ok(html.includes('<h3 class="club-name"><a href="../../turkiye/basketball/anadolu-efes/">Anadolu Efes</a></h3><div class="club-home"><img class="flag" src="../../flags/tr.svg" width="16" height="12" alt="">Anadolu Efes City · Anadolu Efes Arena</div>'))
+  assert.ok(html.includes('<h3 class="club-name"><a class="card-link" href="../../turkiye/basketball/anadolu-efes/">Anadolu Efes</a></h3><div class="club-home"><img class="flag" src="../../flags/tr.svg" width="16" height="12" alt="">Anadolu Efes City · Anadolu Efes Arena</div>'))
   assert.match(html, /<link rel="stylesheet" href="\.\.\/\.\.\/site\.css">/)
   assert.match(html, /getElementById\('find'\)/)
   // A crest file shows at 44 px on a card; one club reads in the singular.
@@ -720,7 +704,7 @@ test('the landing lists the competitions with their clubs, then every country wi
     '<h2 id="clubs">Clubs in Europe</h2><p class="aside">Two competitions · 8 clubs</p>',
     'Champions League<svg',
     "<p class=\"small\">Men's football · 1 club · Tuesday and Wednesday nights, September to May</p>",
-    '<a class="cell-cta" href="football/champions-league/">All 1 club<svg',
+    '<span class="cell-cta">All 1 club<svg',
     'EuroLeague<svg',
     `<h2 id="national">National teams</h2><p class="aside">${new Set(national.map((team) => team.country)).size} countries · men's football and basketball</p>`,
     '<a class="country-chip" href="england/"><img class="flag" src="flags/gb-eng.svg" width="20" height="15" alt="">England</a>',
@@ -730,22 +714,22 @@ test('the landing lists the competitions with their clubs, then every country wi
   inOrder(
     part(html, 'EuroLeague<svg', '</article>'),
     "<p class=\"small\">Men's basketball · 7 clubs · Thursday and Friday nights, October to May</p>",
-    // Six chips A to Z with their kit swatches, the rest counted.
+    // Six chips A to Z with their kit swatches, then the way to all of them, counted once.
     '<a class="country-chip" href="greece/basketball/anadolu-efes/" data-find="Anadolu Efes',
     '>Barcelona</a>',
     '>Baskonia</a>',
     '>Fenerbahce</a>',
     '>Milan</a>',
     '>Olympiacos</a>',
-    '<span class="country-chip more">and 1 more</span>',
-    '<a class="cell-cta" href="basketball/euroleague/">All 7 clubs<svg',
+    '<span class="cell-cta">All 7 clubs<svg',
   )
   // The name is the way in too, with the arrow a country's name carries.
-  assert.match(html, /<h3 class="comp-name"><a href="basketball\/euroleague\/"><svg[^>]*stroke="#D9600F"[^>]*>.*?<\/svg>EuroLeague<svg[^>]*>.*?<\/svg><\/a><\/h3>/)
+  assert.match(html, /<h3 class="comp-name"><a class="card-link" href="basketball\/euroleague\/"><svg[^>]*stroke="#D9600F"[^>]*>.*?<\/svg>EuroLeague<svg[^>]*>.*?<\/svg><\/a><\/h3>/)
   // The country cards are gone: the chips said the same.
   assert.doesNotMatch(html, /<article class="card country"|href="#/)
-  // The seventh club is in the page for the Find field, hidden, and "and 1 more" stays for the default view.
+  // The seventh club is in the page for the Find field, hidden, and no "and 1 more" repeats the count of "All 7 clubs".
   assert.match(html, /<a class="country-chip" href="greece\/basketball\/panathinaikos\/" data-find="Panathinaikos Athens Greece" data-extra hidden>/)
+  assert.doesNotMatch(html, /and 1 more/)
   const chips = part(html, '<nav class="chips" aria-label="Countries">', '</nav>')
   assert.equal(chips.match(/class="country-chip"/g)?.length, new Set(national.map((team) => team.country)).size)
   // Without clubs there is no clubs section.
