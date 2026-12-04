@@ -71,7 +71,7 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 
 .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; }
 .paste { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--stand); }
 .paste-row { display: flex; gap: 8px; }
-.paste input { flex: 1; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 12px; border: var(--border) solid var(--chalk); border-radius: var(--radius-input); background: var(--white); color: var(--ink); font: 400 14px var(--font-body); }
+.paste input { flex: 1; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 12px; border: var(--border) solid var(--stand); border-radius: var(--radius-input); background: var(--white); color: var(--ink); font: 400 14px var(--font-body); }
 .paste button { flex: none; padding: 0 16px; }
 /* The buttons, and beside them on a screen with a mouse the page's QR code, as tall as the two rows
    of buttons. A phone cannot scan itself, so it gets the buttons alone. */
@@ -139,9 +139,8 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-h
 /* Find your country: hidden until the script that filters the countries has run. A filtered-out
    chip or card is hidden too, over its own display. 16 px text, so phones do not zoom on focus. */
 .find:not([hidden]) { display: flex; flex-direction: column; gap: 6px; max-width: 360px; font-size: 13px; font-weight: 600; color: var(--stand); }
-.find input { height: 46px; box-sizing: border-box; padding: 0 12px; border: var(--border) solid var(--chalk); border-radius: var(--radius-input); background: var(--white); color: var(--ink); font: 400 16px var(--font-body); }
+.find input { height: 46px; box-sizing: border-box; padding: 0 12px; border: var(--border) solid var(--stand); border-radius: var(--radius-input); background: var(--white); color: var(--ink); font: 400 16px var(--font-body); }
 .country-chip[hidden], .card[hidden] { display: none; }
-.find:not([hidden]) .small:empty { display: none; }
 
 /* Other teams: the text, then every country's chip across the full width */
 .teams { background: var(--ink); color: var(--wool); }

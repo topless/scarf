@@ -6,6 +6,7 @@ import type { Details } from './game.ts'
 // An onSale day (YYYY-MM-DD at the venue) with a ticket link adds a "Tickets on sale" all-day
 // event on that day, with a reminder at 09:00 venue time; it leaves the feed with the game.
 // Remove the day to remove the event; add none for a sale that has already opened.
+// A `tv` shows in both sides' feeds unless `tvFor` names the one team ("germany/football") it is for.
 export const manual: Record<string, Details> = {
   // Spain v Greece, announced by the Spanish federation on 24 Sep 2026:
   // https://www.feb.es/2026/9/24/baloncesto/venta-las-entradas-para-espana-grecia-santiago-compostela/106297.aspx
@@ -19,6 +20,6 @@ export const manual: Record<string, Details> = {
   // Germany's November games: the channel per game, from ARD's own Nations League page (the team
   // default only says which broadcaster has home and which away games):
   // https://www.sportschau.de/fussball/nationsleague/alles-wichtige-zur-nations-league,uefa-nations-league-faq-100.html
-  'uefa-2047887': { tv: 'RTL (German TV)' }, // Serbia v Germany, 13 Nov 2026
-  'uefa-2047909': { tv: 'ARD (German TV)' }, // Germany v Netherlands, 16 Nov 2026
+  'uefa-2047887': { tv: 'RTL (German TV)', tvFor: 'germany/football' }, // Serbia v Germany, 13 Nov 2026
+  'uefa-2047909': { tv: 'ARD (German TV)', tvFor: 'germany/football' }, // Germany v Netherlands, 16 Nov 2026
 }

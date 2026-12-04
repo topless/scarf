@@ -74,7 +74,9 @@ export function parseUefaMatches(matches: UefaMatch[], teamId: number): Game[] {
         venue: m.stadium?.translations?.officialName?.EN?.trim(),
         city: m.stadium?.city?.translations?.name?.EN?.trim(),
       }
-      if (!m.id || !game.competition || !game.home || !game.away || !/^\d{4}-\d{2}-\d{2}$/.test(game.date)) {
+      // A kickoff without its Z would be read as the build machine's own time, hours off and no error.
+      const timed = game.kickoff === undefined || (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(game.kickoff) && typeof game.utcOffsetHours === 'number')
+      if (!m.id || !game.competition || !game.home || !game.away || !/^\d{4}-\d{2}-\d{2}$/.test(game.date) || !timed) {
         throw new Error(`UEFA match format changed: ${JSON.stringify(game)}`)
       }
       return game

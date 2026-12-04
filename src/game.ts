@@ -23,17 +23,21 @@ export interface Game {
 }
 
 // What the sources don't provide, kept by hand in config.ts and manual.ts.
-export type Details = Pick<Game, 'kickoff' | 'utcOffsetHours' | 'venue' | 'city' | 'tv' | 'tickets' | 'note' | 'onSale'>
+export type Details = Pick<Game, 'kickoff' | 'utcOffsetHours' | 'venue' | 'city' | 'tv' | 'tickets' | 'note' | 'onSale'> & {
+  // The one team (its teamPath, "germany/football") a hand-kept `tv` is for: a game sits in both sides'
+  // feeds, and the other side keeps its own broadcaster. Unset: the channel shows the game to both.
+  tvFor?: string
+}
 
 // The source wins for time and place once it has them; hand-kept values only fill the gaps.
-export function withDetails(game: Game, teamDefaults: Details, manual: Details = {}): Game {
+export function withDetails(game: Game, teamDefaults: Details, manual: Details = {}, team?: string): Game {
   return {
     ...game,
     kickoff: game.kickoff ?? manual.kickoff,
     utcOffsetHours: game.utcOffsetHours ?? manual.utcOffsetHours,
     venue: game.venue ?? manual.venue,
     city: game.city ?? manual.city,
-    tv: manual.tv ?? teamDefaults.tv,
+    tv: (manual.tvFor === undefined || manual.tvFor === team ? manual.tv : undefined) ?? teamDefaults.tv,
     tickets: manual.tickets ?? teamDefaults.tickets,
     note: manual.note,
     onSale: manual.onSale,

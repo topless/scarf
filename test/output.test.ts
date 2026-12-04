@@ -37,6 +37,12 @@ test('manual details fill gaps, and the source wins once it has its own values',
   assert.equal(filled.tv, 'ERT')
   assert.equal(filled.tickets, 'https://tickets.example/manual')
 
+  // A hand-kept channel named for one team leaves the other side its own broadcaster.
+  const german = { tv: 'RTL (German TV)', tvFor: 'germany/football' }
+  assert.equal(withDetails(unscheduled, defaults, german, 'germany/football').tv, 'RTL (German TV)')
+  assert.equal(withDetails(unscheduled, defaults, german, 'serbia/football').tv, 'ERT')
+  assert.equal(withDetails(unscheduled, defaults, { tv: 'RTL' }, 'serbia/football').tv, 'RTL')
+
   const announced = withDetails({ ...unscheduled, kickoff: '2026-11-26T18:30:00Z', venue: 'Official Arena' }, defaults, manual)
   assert.equal(announced.kickoff, '2026-11-26T18:30:00Z')
   assert.equal(announced.venue, 'Official Arena')

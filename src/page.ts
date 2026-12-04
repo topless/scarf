@@ -397,12 +397,12 @@ export function renderPrivacy(siteUrl?: string): string {
 <section class="wrap hero">
   <div class="hero-text">
     <h1>Privacy</h1>
-    <p class="lede">scarf counts how many calendars follow each team, so it knows the feeds are used. It does not follow anyone.</p>
+    <p class="lede">Scarf counts how many calendars follow each team, so it knows the feeds are used. It does not follow anyone.</p>
   </div>
 </section>
 <section class="wrap how">
   <h2>What scarf records</h2>
-  <p>Each time a calendar refreshes a feed, scarf writes one line: which feed, which calendar app, the country, the time, and whether the calendar already had the newest version of the feed.</p>
+  <p>Each time a calendar refreshes a feed, scarf writes one line: which feed, which calendar app, the country, the time, whether the calendar already had the newest version of the feed, and, for an app scarf does not recognise, the name the app gives itself.</p>
   <h2>What scarf never records</h2>
   <p>No cookies, no browser storage, no IP addresses, no accounts, and nothing that follows a person beyond one day. To tell one calendar from another within a day, scarf keeps a short code made from a key that changes every day, so the same calendar gets a different code tomorrow.</p>
   <h2>Who handles the data</h2>
@@ -802,7 +802,7 @@ function clubCard({ team, games }: Section, root: string): string {
   const { ball, start } = WORDS[team.sport]
   const href = `${root}${teamPath(team)}/`
   const next = games[0]
-  return `  <article class="card club" style="${stripeVars(team.colours)}">
+  return `  <article class="card club" data-find="${esc(`${club.name} ${club.city} ${countryName(team)}`)}" style="${stripeVars(team.colours)}">
     <div class="card-stripe"></div>
     <div class="club-body">
       <span class="cell-sport">${ball}${capitalise(team.sport)}<small>${esc(COMPETITIONS[club.competition].name)}</small></span>

@@ -11,18 +11,18 @@ on:
 permissions:
   contents: read
 
-# A newer run cancels an older one, so staging shows the branch asked for last.
-concurrency:
-  group: staging
-  cancel-in-progress: true
-
 jobs:
   staging:
+    # A newer run cancels an older one, so staging shows the branch asked for last. On the job, not the
+    # workflow: a run skipped for another label must not join the group and cancel a real deploy.
+    concurrency:
+      group: staging
+      cancel-in-progress: true
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'staging'
     runs-on: ubuntu-latest
     steps:
       # Pinned to commit SHAs because this job holds the Cloudflare token; bumped by hand. The other
-      # workflows hold no token and keep their tags.
+      # workflows hold no Cloudflare token and keep their tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
