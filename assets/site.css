@@ -78,8 +78,8 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 
 .add { display: grid; gap: 12px 10px; }
 .scan { display: none; }
 @media (hover: hover) and (pointer: fine) and (min-width: 720px) {
-  .add { grid-template-columns: 1fr auto; }
-  .add .apps { grid-template-columns: repeat(3, 1fr); }
+  .add:has(.scan) { grid-template-columns: 1fr auto; }
+  .add:has(.scan) .apps { grid-template-columns: repeat(3, 1fr); }
   .scan { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; align-items: center; justify-content: space-between; margin: 0; padding: 10px 10px 6px; box-sizing: border-box; border: var(--border) solid var(--chalk); border-radius: var(--radius-input); background: var(--white); font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--stand); }
   .qr { width: 76px; height: 76px; fill: var(--ink); }
 }

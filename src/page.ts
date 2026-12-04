@@ -640,7 +640,7 @@ function qr(address: string): string {
   const size = code.getModuleCount()
   let squares = ''
   for (let row = 0; row < size; row++) for (let col = 0; col < size; col++) if (code.isDark(row, col)) squares += `M${col} ${row}h1v1h-1z`
-  return `<svg class="qr" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-hidden="true"><path d="${squares}"/></svg>`
+  return `<svg class="qr" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR code of this page"><path d="${squares}"/></svg>`
 }
 
 // url is the team page's public address. A fan at a computer scans it to open the page on the
