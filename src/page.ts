@@ -198,9 +198,10 @@ ${
   competitions.length
     ? `<section class="wrap section" aria-labelledby="clubs">
   <div class="section-head"><h2 id="clubs">Clubs in Europe</h2><p class="aside">${inWords(competitions.length, 'competition')} · ${count(clubs.length, 'club')}</p></div>
-  <div class="comps">
-${competitions.map((competition) => competitionCard(competition, clubs.filter(({ team }) => team.club!.competition === competition).map(({ team }) => team))).join('\n')}
+  <div class="card comp-list">
+${competitions.map((competition) => competitionRow(competition, clubs.filter(({ team }) => team.club!.competition === competition).map(({ team }) => team))).join('\n')}
   </div>
+  <p class="small">${CREST_NOTE}</p>
 </section>
 `
     : ''
@@ -218,24 +219,25 @@ ${footer()}`,
 
 // When the competitions play, for their card on the landing.
 const NIGHTS: Record<Competition, string> = {
-  'champions-league': 'Tuesday and Wednesday nights, September to May',
-  euroleague: 'Thursday and Friday nights, October to May',
-  eurocup: 'Tuesday and Wednesday nights, October to April',
+  'champions-league': 'Tuesday and Wednesday nights',
+  euroleague: 'Thursday and Friday nights',
+  eurocup: 'Tuesday and Wednesday nights',
 }
 
-// A competition on the landing: no stripes, nothing on it is a team. Six of its clubs, A to Z, and
-// the way to all of them. The rest are in the page, hidden, for the Find field. The whole card opens
-// the competition's page; its chips open their clubs'.
-function competitionCard(competition: Competition, clubs: Team[]): string {
+// A row shows this many crests, then "+N" for the rest: six fit beside the ball at 360 px.
+const ROW_CRESTS = 6
+// A competition on the landing: one row of a plain card, nothing on it is a team. Its ball and name,
+// how many clubs and their nights, the first crests A to Z and how many more: the whole row opens the
+// competition's page. Every club's chip is under it, hidden, for the Find field.
+function competitionRow(competition: Competition, clubs: Team[]): string {
   const { name, sport } = COMPETITIONS[competition]
-  return `  <article class="card">
-    <div class="comp-body">
-      <h3 class="comp-name"><a class="card-link" href="${competitionPath(competition)}/">${WORDS[sport].ball}${esc(name)}${ICON.arrow}</a></h3>
-      <p class="small">${capitalise(`men's ${sport}`)} · ${count(clubs.length, 'club')} · ${NIGHTS[competition]}</p>
-      <div class="comp-clubs">${byName(clubs).map((team, i) => clubChip(team, '', i >= 6)).join('')}</div>
-      <span class="cell-cta">All ${count(clubs.length, 'club')}${ICON.arrow}</span>
-    </div>
-  </article>`
+  const sorted = byName(clubs)
+  const more = sorted.length - ROW_CRESTS
+  const mark = (team: Team) => (team.club!.crest ? crest(team, '', 28) : `<span class="swatch" style="--swatch: ${stripes(team.colours, 10)}"></span>`)
+  return `    <div class="comp-row">
+      <a class="comp-go" href="${competitionPath(competition)}/">${WORDS[sport].ball}<h3 class="comp-name">${esc(name)}</h3><span class="small">${count(clubs.length, 'club')} · ${NIGHTS[competition]}</span>${ICON.arrow}<span class="crests">${sorted.slice(0, ROW_CRESTS).map(mark).join('')}${more > 0 ? `<span class="small">+${more}</span>` : ''}</span></a>
+      <div class="comp-clubs">${sorted.map((team) => clubChip(team, '', true)).join('')}</div>
+    </div>`
 }
 
 // A week with 88 clubs runs to fifty games: the landing shows the first few, the rest sit on their pages.
@@ -315,6 +317,7 @@ ${group.length ? `<section class="wrap countries" aria-label="${name} teams">\n$
   <div class="club-grid">
 ${clubs.map((section) => clubCard(section, '../')).join('\n')}
   </div>
+  <p class="small">${CREST_NOTE}</p>
 </section>
 `
         : ''
@@ -521,7 +524,8 @@ ${p.body}
     if (-kickoff.getTimezoneOffset() / 60 === Number(el.dataset.offset)) continue
     const yours = document.createElement('span')
     yours.className = 'yours'
-    yours.textContent = '· ' + kickoff.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' your time'
+    // In brackets, not after a dot: it often wraps, and a dot would lead the new line.
+    yours.textContent = '(' + kickoff.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' your time)'
     el.after(' ', yours)
   }${p.script ?? ''}
 </script>
@@ -981,9 +985,10 @@ ${finder('Find your club')}
 </section>
 <section class="wrap section" aria-labelledby="the-clubs">
   <div class="section-head"><h2 id="the-clubs">The clubs</h2><p class="aside">${season} season · A to Z</p></div>
-  <div class="club-grid">
+  <div class="club-grid directory">
 ${clubs.map((section) => clubCard(section, '../../')).join('\n')}
   </div>
+  <p class="small">${CREST_NOTE}</p>
 </section>
 </main>
 ${footer()}`,

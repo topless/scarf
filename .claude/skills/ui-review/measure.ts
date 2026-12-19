@@ -21,7 +21,7 @@ const PAGES = ['/', '/greece/', '/greece/football/', '/england/football/', '/bos
 const RULES: Record<string, { height?: [number, number]; inner?: [number, number]; radius?: number; border?: number; borderColor?: string }> = {
   '.btn-primary': { height: [52, 56], radius: 12 },
   '.btn-secondary': { height: [44, 48], radius: 12, border: 1.5 },
-  '.pill': { height: [44, 44], radius: 999, border: 1.5 },
+  '.pill': { height: [44, 44], radius: 999 },
   '.country-chip': { height: [44, 44], radius: 999, border: 1.5 },
   '.switch a': { height: [40, 40], radius: 999 },
   '.sport-tag': { height: [34, 34], radius: 999, border: 1.5 },

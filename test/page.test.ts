@@ -612,8 +612,10 @@ test('a country page shows its clubs in Europe after its national teams, footbal
   assert.match(html, /<b>Olympiacos vs Panathinaikos<\/b><span class="num"><time datetime="2026-10-02T18:15:00Z" data-offset="3">Fri 2 Oct · Tip-off 21:15 in Piraeus<\/time><\/span>/)
   assert.match(html, /Football<small>Champions League<\/small>/)
   assert.match(html, /<span class="cell-cta">Games and subscribe<svg/)
+  // Under the cards, the crests' owners (#132); a country without clubs has no such line.
+  assert.match(html, /<p class="small">Crests are the clubs' trademarks/)
   assert.match(part(html, 'basketball/panathinaikos/">Panathinaikos', '</article>'), /No games announced yet\./)
-  assert.doesNotMatch(renderCountryPage([{ team: football, games: [] }], site), /In Europe this season|card club/)
+  assert.doesNotMatch(renderCountryPage([{ team: football, games: [] }], site), /In Europe this season|card club|trademarks/)
 })
 
 test('a country with clubs and no national team on scarf shows its clubs alone, and no list of national teams names it', () => {
@@ -702,34 +704,38 @@ test('the landing lists the competitions with their clubs, then every country wi
     '<p class="lede">Pick your team, a national side or a club, and subscribe once. Every kickoff or tip-off, venue, channel and ticket sale lands in the calendar you already use, with a nudge an hour before the game. Nothing to install.</p>',
     '<div class="find" hidden><label for="find">Find your team</label>',
     '<h2 id="clubs">Clubs in Europe</h2><p class="aside">Two competitions · 8 clubs</p>',
-    'Champions League<svg',
-    "<p class=\"small\">Men's football · 1 club · Tuesday and Wednesday nights, September to May</p>",
-    '<span class="cell-cta">All 1 club<svg',
-    'EuroLeague<svg',
+    '<h3 class="comp-name">Champions League</h3><span class="small">1 club · Tuesday and Wednesday nights</span>',
+    '<h3 class="comp-name">EuroLeague</h3>',
     `<h2 id="national">National teams</h2><p class="aside">${new Set(national.map((team) => team.country)).size} countries · men's football and basketball</p>`,
     '<a class="country-chip" href="england/"><img class="flag" src="flags/gb-eng.svg" width="20" height="15" alt="">England</a>',
     '<a class="country-chip" href="greece/">',
     '<footer',
   )
+  const row = part(html, '<a class="comp-go" href="basketball/euroleague/">', '<h2 id="national">')
   inOrder(
-    part(html, 'EuroLeague<svg', '</article>'),
-    "<p class=\"small\">Men's basketball · 7 clubs · Thursday and Friday nights, October to May</p>",
-    // Six chips A to Z with their kit swatches, then the way to all of them, counted once.
+    row,
+    '<h3 class="comp-name">EuroLeague</h3><span class="small">7 clubs · Thursday and Friday nights</span>',
+    // The arrow, then six clubs' marks A to Z and how many more, all inside the row's one link.
+    '<span class="crests">',
+    '<span class="small">+1</span></span></a>',
+    // Every club's chip under the row, hidden, for the Find field.
     '<a class="country-chip" href="greece/basketball/anadolu-efes/" data-find="Anadolu Efes',
     '>Barcelona</a>',
-    '>Baskonia</a>',
-    '>Fenerbahce</a>',
-    '>Milan</a>',
     '>Olympiacos</a>',
-    '<span class="cell-cta">All 7 clubs<svg',
+    '<a class="country-chip" href="greece/basketball/panathinaikos/" data-find="Panathinaikos Athens Greece" data-extra hidden>',
   )
-  // The name is the way in too, with the arrow a country's name carries.
-  assert.match(html, /<h3 class="comp-name"><a class="card-link" href="basketball\/euroleague\/"><svg[^>]*stroke="#D9600F"[^>]*>.*?<\/svg>EuroLeague<svg[^>]*>.*?<\/svg><\/a><\/h3>/)
+  // A crest where the club has one, a swatch of its kit where it has none: six in all.
+  const marks = part(row, '<span class="crests">', '</a>')
+  assert.equal(marks.match(/class="(crest|swatch)"/g)?.length, 6)
+  assert.equal(row.match(/data-extra hidden/g)?.length, 7)
+  // One club: no "+0".
+  assert.doesNotMatch(part(html, 'Champions League</h3>', '</a>'), /\+\d/)
+  // The ball is the sport's, in its colour.
+  assert.match(html, /<a class="comp-go" href="basketball\/euroleague\/"><svg[^>]*stroke="#D9600F"/)
+  // The crests' owners are named under the rows (#132).
+  assert.match(part(html, '<h2 id="clubs">', '<h2 id="national">'), /<p class="small">Crests are the clubs' trademarks, shown to say whose games these are\. Scarf is not affiliated with any club or competition\.<\/p>/)
   // The country cards are gone: the chips said the same.
   assert.doesNotMatch(html, /<article class="card country"|href="#/)
-  // The seventh club is in the page for the Find field, hidden, and no "and 1 more" repeats the count of "All 7 clubs".
-  assert.match(html, /<a class="country-chip" href="greece\/basketball\/panathinaikos\/" data-find="Panathinaikos Athens Greece" data-extra hidden>/)
-  assert.doesNotMatch(html, /and 1 more/)
   const chips = part(html, '<nav class="chips" aria-label="Countries">', '</nav>')
   assert.equal(chips.match(/class="country-chip"/g)?.length, new Set(national.map((team) => team.country)).size)
   // Without clubs there is no clubs section.
