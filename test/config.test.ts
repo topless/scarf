@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
-import { COMPETITIONS, countryOf, feedPath, teams } from '../src/config.ts'
+import { COMPETITIONS, countryOf, detailsFor, feedPath, sourceKey, teams } from '../src/config.ts'
 import { flagFile } from '../src/flags.ts'
 import { manual } from '../src/manual.ts'
 
@@ -245,12 +245,31 @@ test('source ids and codes fit their source, each team its own', () => {
 
 test('hand-kept ticket links are https pages, and no TV line is a guess', () => {
   for (const { defaults, name } of teams) {
-    if (defaults.tickets) assert.match(defaults.tickets, /^https:\/\/[^ ]+$/, name)
+    for (const link of [defaults.tickets, defaults.awayTickets]) if (link) assert.match(link, /^https:\/\/[^ ]+$/, name)
     if (defaults.tv) assert.match(defaults.tv, /^[^!?]+ \([A-Z][a-z]+ TV\)$/, name)
   }
 })
 
 // Runs before every build, so a typo stops the build instead of shipping a sale on the wrong day.
+test("a game's ticket link is the home side's, in both feeds, unless the visitors sell their own away allocation", () => {
+  const by = (path: string) => teams.find((team) => feedPath(team) === `${path}.ics`)!
+  const [olympiacos, panathinaikos, barcelona, england, serbia] = ['greece/basketball/olympiacos', 'greece/basketball/panathinaikos', 'spain/basketball/barcelona', 'england/football', 'serbia/football'].map(by)
+  const game = (home: typeof olympiacos, away: typeof olympiacos) => ({ sides: [sourceKey(home!), sourceKey(away!)] as [string, string] })
+  const derby = game(panathinaikos, olympiacos)
+  assert.equal(detailsFor(olympiacos!, derby).tickets, panathinaikos!.defaults.tickets)
+  assert.equal(detailsFor(panathinaikos!, derby).tickets, panathinaikos!.defaults.tickets)
+  // A host with no link on file: no line, never the visitors' own shop. The TV line stays the feed's own.
+  assert.deepEqual(detailsFor(olympiacos!, game(barcelona, olympiacos)), { tv: olympiacos!.defaults.tv, tickets: undefined })
+  // Barcelona's fans get Olympiacos's shop for the game in Piraeus.
+  assert.equal(detailsFor(barcelona!, game(olympiacos, barcelona)).tickets, olympiacos!.defaults.tickets)
+  // England sells its away allocation itself; Serbia, hosting, has no link of its own to show.
+  assert.equal(detailsFor(england!, game(serbia, england)).tickets, england!.defaults.awayTickets)
+  assert.equal(detailsFor(serbia!, game(england, serbia)).tickets, england!.defaults.tickets)
+  assert.equal(detailsFor(serbia!, game(serbia, england)).tickets, undefined)
+  // Sides not named yet: no host to ask.
+  assert.equal(detailsFor(olympiacos!, {}).tickets, undefined)
+})
+
 test('hand-kept game details: ticket links are https pages, on-sale days are real YYYY-MM-DD dates', () => {
   for (const [id, { kickoff, tickets, onSale }] of Object.entries(manual)) {
     if (kickoff) assert.equal(new Date(kickoff).toISOString().replace('.000Z', 'Z'), kickoff, id)

@@ -135,7 +135,10 @@ older one, so staging shows the branch asked for last. Why the Worker cannot tak
 ## Maintaining it by hand
 
 - **TV channel and default ticket link** are per team in [src/config.ts](../src/config.ts), per club in
-  [src/clubs.ts](../src/clubs.ts).
+  [src/clubs.ts](../src/clubs.ts). `tickets` is where the team sells its home games: it shows on those
+  games in the visitors' feed too, and an away game takes the host's. `awayTickets` is for a team that
+  sells its fans the away allocation itself (England, Greece football): it wins on away games in that
+  team's own feed.
 - **One game's details** (time, venue, tickets, a note) go in [src/manual.ts](../src/manual.ts), keyed by the game id.
   The id is the first part of the event's `UID` in the calendar file, for example `fiba-127107`.
   Time and venue entered by hand are used only until the official source has its own.

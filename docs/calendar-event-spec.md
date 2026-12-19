@@ -73,7 +73,7 @@ the source, so a club that moves from the EuroCup to the EuroLeague keeps its fe
 | `SUMMARY` | `Greece vs Serbia`: home team first as the federation lists it; no competition, sport or emoji |
 | `DTSTART`/`DTEND` | UTC; duration 2 h (football and basketball alike) |
 | `LOCATION` | `Panthessaliko Stadium, Volos`: venue and city; the sources name no country |
-| `URL` | the ticket link when there is one (the game's own in `src/manual.ts`, else the team's default in `src/config.ts`, a club's in `src/clubs.ts`), otherwise the team page |
+| `URL` | the ticket link when there is one, otherwise the team page. The link: the game's own in `src/manual.ts`, else the home side's `tickets` in `src/config.ts` (a club's in `src/clubs.ts`), the same in both teams' feeds; for an away game the feed's own team's `awayTickets` comes first, where it sells its away allocation itself |
 | `DESCRIPTION` | template below |
 | `VALARM` | `TRIGGER:-PT1H`, `DESCRIPTION:Greece vs Serbia kicks off in an hour · Alpha, Novasports` |
 
@@ -87,7 +87,7 @@ Kept up to date by scarf · {canonical}/greece/football
 ```
 
 Rules: six lines at most; the TV line is dropped when unknown rather than filled with a guess;
-the ticket line is dropped until a link exists; the footer is the only place the brand name appears.
+the ticket line is dropped until a link exists, so an away game at a host with no link on file has none; the footer is the only place the brand name appears.
 A feed carries one team, so the summary never needs a sport: the combined feed for several teams
 (#17) was spiked, closed on 22 October 2026 and dropped (docs/archive/spike-team-picker.md).
 A played game stays in the feed for 30 days after its date, exactly as it was and with no score,

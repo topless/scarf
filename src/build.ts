@@ -3,7 +3,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { reusable, reusedNote, type SavedAnswers } from './answers.ts'
 import { feedChanges } from './changes.ts'
-import { COMPETITIONS, competitionPath, countrySharePath, feedPath, landingSharePath, sharePath, teamPath, teams, type Competition, type Team } from './config.ts'
+import { COMPETITIONS, competitionPath, countrySharePath, detailsFor, feedPath, landingSharePath, sharePath, teamPath, teams, type Competition, type Team } from './config.ts'
 import { fetchEuroleagueGames, parseEuroleagueGames } from './euroleague.ts'
 import { fetchFibaPage, parseFibaGames } from './fiba.ts'
 import { flagFile, flagLicenseFile, flagPath } from './flags.ts'
@@ -122,7 +122,7 @@ for (const team of teams) {
   // those still to come.
   const feed = gamesOf(team)
     .filter((game) => game.date >= since)
-    .map((game) => withDetails(game, team.defaults, manual[game.id], teamPath(team)))
+    .map((game) => withDetails(game, detailsFor(team, game), manual[game.id], teamPath(team)))
     .sort(byStart)
   const games = feed.filter((game) => game.date >= today)
   const key = teamPath(team)
