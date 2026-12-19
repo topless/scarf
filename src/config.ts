@@ -1,5 +1,5 @@
 import { clubs } from './clubs.ts'
-import type { Details } from './game.ts'
+import type { Details, Game } from './game.ts'
 
 // Lowercase wordmark, "Scarf" only at the start of a sentence. See docs/brand.md.
 export const siteName = 'scarf'
@@ -44,8 +44,10 @@ export interface Team {
   // U2026 EuroCup 2026-27 (src/euroleague.ts).
   source: { kind: 'uefa'; teamId: number } | { kind: 'fiba'; event: string; teamCode: string } | { kind: 'euroleague'; season: string; clubCode: string }
   // TV and tickets are in no data source. The broadcaster is stable per rights cycle, so it is
-  // kept here per team; see docs/research-2026-10-02.md.
-  defaults: Pick<Details, 'tv' | 'tickets'>
+  // kept here per team; see docs/research-2026-10-02.md. `tickets` is where the team sells its home
+  // games, shown in the visitors' feed too; `awayTickets` is where it sells its own fans the away
+  // allocation, for a team that does (detailsFor below).
+  defaults: Pick<Details, 'tv' | 'tickets'> & { awayTickets?: string }
 }
 
 // "greece/football", "greece/basketball/olympiacos": where a team's page and feeds live. Frozen.
@@ -231,6 +233,8 @@ export const teams: Team[] = [
       // unconfirmed: re-check in early 2027.
       tv: 'Alpha, Novasports (Greek TV)',
       tickets: 'https://www.pame-ethniki.gr/gnfc/showProductList.html',
+      // The federation sells the away allocation on the same portal (Germany v Greece, docs/research-2026-10-02.md).
+      awayTickets: 'https://www.pame-ethniki.gr/gnfc/showProductList.html',
     },
   },
   {
@@ -352,6 +356,7 @@ export const teams: Team[] = [
       // Wembley's ticket page, where the "England Tickets" link on englandfootball.com goes: every
       // England game on sale, home and away.
       tickets: 'https://www.wembleystadium.com/tickets/',
+      awayTickets: 'https://www.wembleystadium.com/tickets/',
     },
   },
   {
@@ -454,3 +459,14 @@ export const teams: Team[] = [
   // The clubs (src/clubs.ts), after every national team.
   ...clubs,
 ]
+
+// What a game takes from config in `team`'s feed: the team's own TV line, and the home side's ticket
+// link, as the host sells the game, so both feeds carry the same one. A team that sells its own away
+// allocation names that page in `awayTickets`, which wins in its own feed. A game whose sides the
+// source has not named has no host to ask, so no link.
+const bySide = new Map(teams.map((team) => [sourceKey(team), team]))
+export function detailsFor(team: Team, game: Pick<Game, 'sides'>): Pick<Details, 'tv' | 'tickets'> {
+  const host = game.sides?.[0]
+  const tickets = host === sourceKey(team) ? team.defaults.tickets : (team.defaults.awayTickets ?? bySide.get(host ?? '')?.defaults.tickets)
+  return { tv: team.defaults.tv, tickets }
+}
