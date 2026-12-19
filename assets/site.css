@@ -37,7 +37,7 @@ a.country-name:hover { color: var(--ink); text-decoration: underline; text-under
 .pill { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: var(--radius-pill); text-decoration: none; color: var(--ink); font-size: 15px; font-weight: 600; }
 
 /* Buttons as links */
-a.btn-primary, a.btn-secondary { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+a.btn-primary, a.btn-secondary { box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .btn-primary:hover { color: var(--white); }
 .btn-secondary:hover { color: var(--ink); }
 button { cursor: pointer; }
@@ -52,7 +52,8 @@ button { cursor: pointer; }
 .share svg { vertical-align: -4px; margin-right: 8px; }
 /* Long names (Liechtenstein, Bosnia and Herzegovina) wrap or sit closer, never squeeze the button. */
 @media (max-width: 719px) {
-  .country-bar { grid-template-columns: 1fr auto; column-gap: 12px; }
+  /* Tighter, and 16 px into the hero's top padding, so the headline starts on the first 300 px. */
+  .country-bar { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 8px 0; margin-bottom: -16px; }
   .country-bar .share { padding: 0 12px; }
   .country-bar .switch { grid-row: 2; grid-column: 1 / -1; }
 }
@@ -68,7 +69,7 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 
 
 /* Subscribe panel */
 .subscribe { display: flex; flex-direction: column; gap: 12px; max-width: 520px; }
-.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; }
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .paste { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--stand); }
 .paste-row { display: flex; gap: 8px; }
 .paste input { flex: 1; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 12px; border: var(--border) solid var(--stand); border-radius: var(--radius-input); background: var(--white); color: var(--ink); font: 400 14px var(--font-body); }
@@ -79,7 +80,6 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 
 .scan { display: none; }
 @media (hover: hover) and (pointer: fine) and (min-width: 720px) {
   .add:has(.scan) { grid-template-columns: 1fr auto; }
-  .add:has(.scan) .apps { grid-template-columns: repeat(3, 1fr); }
   .scan { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; align-items: center; justify-content: space-between; margin: 0; padding: 10px 10px 6px; box-sizing: border-box; border: var(--border) solid var(--chalk); border-radius: var(--radius-input); background: var(--white); font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--stand); }
   .qr { width: 76px; height: 76px; fill: var(--ink); }
 }
@@ -125,7 +125,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-h
 .step h2 { font-family: var(--font-body); font-size: 20px; line-height: normal; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 .step p { font-size: 15px; line-height: 1.5; color: var(--stand); }
 .scene { min-height: 168px; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; gap: 10px; background: var(--wool); border-bottom: var(--border) solid var(--chalk); font-size: 13px; color: var(--stand); }
-.scene .btn-primary { height: 48px; font-size: 16px; }
+.scene .btn-primary { font-size: 16px; }
 .cal-old { align-self: flex-start; padding: 4px 10px; border: var(--border) dashed var(--chalk); border-radius: 6px; font-size: 12px; text-decoration: line-through; }
 .cal-event, .nudge { display: flex; flex-direction: column; gap: 2px; background: var(--white); border: var(--border) solid var(--chalk); }
 /* The bar is the team's calendar colour: 6 px of the stripe is its first colour. */
@@ -180,7 +180,13 @@ a.cell:hover { color: var(--ink); border-color: var(--ink); }
 /* The crest, or until its file is in assets/crests/ a round swatch of the kit stripes. */
 .crest { flex: none; object-fit: contain; }
 .crest-kit { box-sizing: border-box; border: var(--border) solid var(--ink); border-radius: 50%; background: var(--stripe); }
-.club-grid, .comps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.club-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+/* A competition's page lists every club: on phones a card is the crest, the name and the link,
+   without the sport line every card repeats or the next game its own page leads with. */
+@media (max-width: 719px) {
+  .directory { gap: 8px; }
+  .directory .cell-sport, .directory .cell-next { display: none; }
+}
 .club-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
 .club-head, .club-id { display: flex; align-items: center; gap: 12px; }
 .club-head .crest { width: 44px; height: 44px; }
@@ -191,7 +197,7 @@ a.cell:hover { color: var(--ink); border-color: var(--ink); }
 .club-home { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 13px; color: var(--stand); text-decoration: none; }
 .club-id .club-home { margin-top: 3px; }
 .club-home .flag { border-radius: 2px; }
-.club-body .cell-cta, .comp-body .cell-cta { margin-top: auto; }
+.club-body .cell-cta { margin-top: auto; }
 /* A club's or a competition's card opens its page from anywhere on it: the name's link stretches over
    the card, the club chips sit above it, and the focus ring goes round the whole card. */
 .card { position: relative; }
@@ -199,16 +205,26 @@ a.cell:hover { color: var(--ink); border-color: var(--ink); }
 /* Both through :has(), so a browser without it keeps the link's own ring. */
 .card:has(.card-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .card:has(.card-link:focus-visible) .card-link { outline: none; }
-/* Each chip above the stretched link, not the whole row, so the gaps between chips open the card. */
-.comp-clubs .country-chip { position: relative; z-index: 1; }
-/* A competition's card: no stripe header, nothing on it is a team. */
-.comp-body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-.comp-name { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: -0.03em; line-height: 1; }
-.comp-name svg { width: 26px; height: 26px; }
-/* The name opens the competition's page, like a country's name opens the country's; the arrow says so. */
-.comp-name a { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.comp-name a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.comp-name a svg:last-child { width: 22px; height: 22px; }
+/* The competitions on the landing: one plain card, a row each, side by side where three fit. A row is
+   its ball, its name and facts, the arrow, and under the text a line of its clubs' crests. */
+.comp-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); overflow: hidden; }
+/* Each row draws its top and left line and sits 1.5 px out, so the card's edge hides the outer ones. */
+.comp-row { margin: -1.5px 0 0 -1.5px; border-top: var(--border) solid var(--chalk); border-left: var(--border) solid var(--chalk); }
+.comp-go { display: grid; grid-template-columns: 28px 1fr 20px; align-items: center; gap: 2px 14px; padding: 16px 20px; color: var(--ink); text-decoration: none; }
+.comp-go:hover { color: var(--ink); }
+.comp-go:hover .comp-name { text-decoration: underline; text-underline-offset: 4px; }
+/* Inside the card's clipped edge. */
+.comp-go:focus-visible { outline-offset: -4px; }
+/* The arrow ends the name's line; the facts and the crests run under the name, to the row's edge. */
+.comp-go > svg { grid-area: 1 / 3; width: 20px; height: 20px; }
+.comp-go > svg:first-child { grid-area: 1 / 1; width: 28px; height: 28px; }
+.comp-go > .small, .crests { grid-column: 2 / -1; }
+.comp-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -0.03em; line-height: 1.1; }
+.crests { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+.crests .crest { width: 28px; height: 28px; }
+.crests .small { margin-left: 3px; font-weight: 600; }
+.comp-row .comp-clubs { padding: 0 20px; }
+.comp-row .comp-clubs:has(a:not([hidden])) { padding-bottom: 16px; }
 /* The competition's clubs and This week's teams: smaller chips. */
 .comp-clubs, .row-teams { display: flex; flex-wrap: wrap; gap: 8px; }
 .comp-clubs .country-chip, .row-teams .country-chip { padding: 0 12px 0 10px; font-size: 14px; }

@@ -127,7 +127,8 @@ Never rotate the mark further, never stretch, never add a drop shadow.
 - **Scan tile**: beside the subscribe buttons on a screen with a mouse, never on a phone: white,
   1.5 px chalk border, radius 10 px, as tall as the two rows of buttons; the team page's QR code in
   ink (76 px) over "Scan on your phone" (12 px, 600, stand).
-- **Nav pill / chip**: height 44 px, radius 999 px, 1.5 px border; a country chip carries its flag
+- **Nav pill / chip**: height 44 px, radius 999 px; a chip has a 1.5 px border, the top bar's nav pill
+  none. A country chip carries its flag
   (20 × 15 px) at the left, a club chip a 20 × 15 px swatch of its kit stripes. "Add" chips use a
   dashed red border.
 - **Sport switch**: a white pill holding one 40 px segment per sport (ball icon and name), the
@@ -142,12 +143,15 @@ Never rotate the mark further, never stretch, never add a drop shadow.
   card, and the focus ring goes round the card.
 - **Club bar**: the top of a club's page: the crest (48 px), the club's name, under it the country line
   (flag, "Piraeus, Greece") linking to the country page, the club's own sport switch, and Share.
-- **Competition card**: a plain card, no stripes: ball icon and name, a line of facts, six club chips
-  with their kit swatches, and "All N clubs". Like the club card, the whole card opens the
-  competition's page; the chips sit above it and open their clubs.
-- **Crest**: small, beside the club's name, unmodified; until a club's file exists, a round swatch of
+- **Competition rows**: the landing's competitions in one plain card, no stripes, a row each (side by
+  side where three fit, divided by 1.5 px chalk): ball icon (28 px), name (22 px, 700), "36 clubs ·
+  Tuesday and Wednesday nights", an arrow, and under the text the first six crests A to Z (28 px) with
+  "+30" for the rest. The whole row opens the competition's page. Every club's chip sits under its
+  row, hidden until the Find field asks for it.
+- **Crest**: small, unmodified, beside the club's name, or in a competition row's line of six; until a club's file exists, a round swatch of
   its kit stripes stands in. Never in scarf's mark, a share image or the favicon, and never a
-  competition's logo. With the crests comes a line in a club page's small print: they are the clubs'
+  competition's logo. With the crests comes a line in the small print of a club's page, and under
+  the landing's competition rows and a competition's or a country's club cards: they are the clubs'
   trademarks, shown to say whose games these are, and scarf is not affiliated with any club or
   competition. A crest comes down on request, within days: the policy, not the page. The files and the
   go: #132.
